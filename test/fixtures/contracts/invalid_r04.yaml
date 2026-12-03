@@ -1,0 +1,15 @@
+name: unbounded-budget-agent
+purpose: Audit dependency licenses across the workspace
+when_to_delegate: When dependencies are added or updated
+inputs:
+  lockfile: string
+output:
+  format: json
+  schema:
+    type: object
+    required:
+      - licenses
+acceptance_criteria:
+  - Lists license identifier for every direct dependency
+tools:
+  - read_file

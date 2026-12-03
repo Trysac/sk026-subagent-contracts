@@ -1,29 +1,12 @@
-# Security notes
+# Security & Threat Model
 
-## Threat model
+## Defended
 
-The Hex package `trysac_subagent_contracts` is a pure library without I/O. The main risks are:
+- **Resource Exhaustion (DoS)**: `YamlParser` and `JsonParser` enforce a 65,536-byte input ceiling and a maximum nesting depth of 16. Attempts to exceed these limits return `input_too_large` or `max_depth_exceeded` errors.
+- **Unsafe Code Execution**: The utility performs no `String.to_atom` conversions and does not execute the analyzed code or YAML contents.
+- **Data Privacy**: No network calls, environment variable reads, or external requests are performed. All processing is strictly local.
+- **Information Leakage**: `ContractError` truncates error snippets to at most 120 characters, preventing sensitive data from leaking into logs.
 
-- **Supply chain**: a compromised package or CI action. Mitigation: standard library only, every
-  package pinned by the committed `mix.lock` (with its checksums, fetched with
-  `mix deps.get --check-locked`), `mix hex.audit` (retired releases), `mix deps.audit` (the
-  Elixir security advisories) and OSV-Scanner over `mix.lock` in the gates, Dependabot weekly
-  updates, actions pinned by commit SHA, minimal workflow permissions.
-- **Leaked secrets**: tokens committed by mistake. Mitigation: `gitleaks` runs in the local gates
-  and in CI; `.env` files and Hex API keys are never committed.
-- **Insecure code**: code evaluation (`Code.eval_string`), shell command lines (`:os.cmd`,
-  `System.shell`), unsafe deserialization (`:erlang.binary_to_term` without `:safe`), atoms
-  created from input (`String.to_atom`), functions chosen by input (`apply/3`), disabled TLS
-  verification (`:verify_none`). Mitigation: Credo's Warning checks in the lint gate, Dialyzer,
-  and the factory's Semgrep rules (`.semgrep/factory-rules.yml`, `nosemgrep` ignored); fix the
-  code instead of silencing it.
-- **Untrusted input**: callers may pass hostile strings. Mitigation: validate input with guards
-  and pattern matching and raise explicit, documented errors; never turn input into atoms or
-  code.
+## Not defended
 
-## Publishing
-
-Releases are git tags; publishing on Hex needs an account, whose API key is never stored in the
-repository.
-
-To report a vulnerability, see [SECURITY.md](../SECURITY.md).
+- **Host compromise**: Users are responsible for the security of their workspace where YAML contracts are stored.

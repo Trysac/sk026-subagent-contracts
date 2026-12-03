@@ -1,0 +1,17 @@
+name: vague-agent
+purpose: ""
+inputs:
+  task: string
+output:
+  format: json
+  schema:
+    type: object
+    required:
+      - summary
+acceptance_criteria:
+  - Returns valid JSON matching output.schema
+budget:
+  max_tokens: 4000
+  max_steps: 5
+tools:
+  - read_file
