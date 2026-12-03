@@ -1,0 +1,18 @@
+name: wildcard-tools-agent
+purpose: Format markdown tables in documentation files
+when_to_delegate: When documentation files over 300 lines need table alignment
+inputs:
+  doc_path: string
+output:
+  format: json
+  schema:
+    type: object
+    required:
+      - updated_files
+acceptance_criteria:
+  - Preserves all table cell contents without data loss
+budget:
+  max_tokens: 3000
+  max_steps: 4
+tools:
+  - "*"

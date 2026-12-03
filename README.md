@@ -1,47 +1,36 @@
 # subagent-contracts
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![CI](https://github.com/Trysac/sk026-subagent-contracts/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/sk026-subagent-contracts/actions/workflows/ci.yml)
-
-Define and validate subagent contracts: inputs, outputs, when to delegate, acceptance criteria and context budget
-
-## Problem
-
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
+Define and validate subagent contracts: inputs, outputs, when to delegate, acceptance criteria and context budget. Use when designing delegation, writing subagent definitions or reviewing multi-agent workflows.
 
 ## Install
 
-```elixir
-# mix.exs
-def deps do
-  [{:trysac_subagent_contracts, "~> 0.1"}]
-end
+```bash
+mix deps.get
+mix compile
 ```
-
-Until it is published on Hex, point the dependency at a release tag:
-`{:trysac_subagent_contracts, git: "https://github.com/Trysac/sk026-subagent-contracts", tag: "v0.1.0"}`. Requires Elixir 1.20 or newer on
-Erlang/OTP 29. No dependencies outside the Elixir standard library.
 
 ## Usage
 
-```elixir
-# normalize trims surrounding whitespace and lower-cases the text.
-Trysac.SubagentContracts.Text.normalize("  Hello World ")
-#=> "hello world"
+Validate a directory of YAML subagent contracts, render a deterministic delegation prompt, or verify subagent output against the contract schema:
 
-# Blank input is rejected explicitly instead of returning an empty string.
-Trysac.SubagentContracts.Text.normalize("   ")
-#=> ** (Trysac.SubagentContracts.BlankInputError) input is blank
+```elixir
+# Elixir API example
+{:ok, contract} = Trysac.SubagentContracts.parse_contract(yaml_text, "reviewer.yaml")
+findings = Trysac.SubagentContracts.validate_contract(contract)
+prompt = Trysac.SubagentContracts.render_prompt(contract, "md")
 ```
 
-## Documentation
+```bash
+# CLI usage
+subagent-contracts validate test/fixtures/contracts/ --format json
+subagent-contracts render test/fixtures/contracts/valid_reviewer.yaml
+subagent-contracts check-output contract.yaml output.json
+```
 
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+## Exit codes
 
-## License
-
-[MIT](LICENSE) (c) 2026 Miguel Gomez
+| Code | Meaning |
+|---|---|
+| `0` | Success: Valid contract(s) or output with zero findings |
+| `1` | Findings: One or more validation violations (`SK026-R01`–`SK026-R07`) |
+| `2` | Error: Usage failure (invalid flags, missing files, or YAML/JSON syntax errors) |

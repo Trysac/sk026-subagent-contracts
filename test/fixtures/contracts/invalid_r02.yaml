@@ -1,0 +1,14 @@
+name: untyped-output-agent
+purpose: Summarize test failures from local log files
+when_to_delegate: When test output exceeds 200 lines
+inputs:
+  log_path: string
+output:
+  format: ""
+acceptance_criteria:
+  - Lists every failing test case name and line
+budget:
+  max_tokens: 4000
+  max_steps: 5
+tools:
+  - read_file

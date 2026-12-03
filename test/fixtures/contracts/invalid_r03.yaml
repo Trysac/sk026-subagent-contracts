@@ -1,0 +1,17 @@
+name: no-criteria-agent
+purpose: Extract migration steps from database schema changes
+when_to_delegate: When SQL migration files are added or modified
+inputs:
+  migration_dir: string
+output:
+  format: json
+  schema:
+    type: object
+    required:
+      - steps
+acceptance_criteria: []
+budget:
+  max_tokens: 5000
+  max_steps: 6
+tools:
+  - read_file

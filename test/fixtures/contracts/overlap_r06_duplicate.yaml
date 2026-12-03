@@ -1,0 +1,18 @@
+name: duplicate-reviewer
+purpose: Review pull request diffs for security and correctness defects
+when_to_delegate: When any pull request is opened
+inputs:
+  diff_path: string
+output:
+  format: json
+  schema:
+    type: object
+    required:
+      - summary
+acceptance_criteria:
+  - Produces a JSON review report
+budget:
+  max_tokens: 4000
+  max_steps: 5
+tools:
+  - read_file

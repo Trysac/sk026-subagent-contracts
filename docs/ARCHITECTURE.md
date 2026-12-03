@@ -1,34 +1,17 @@
 # Architecture
 
-## Purpose
+## Overview
 
-The Hex package `trysac_subagent_contracts` is a small, dependency-free Elixir library: Define and validate subagent contracts: inputs, outputs, when to delegate, acceptance criteria and context budget
+`Trysac.SubagentContracts` (`sk026-subagent-contracts`) is a deterministic, zero-network static analyzer, prompt renderer, and output schema verifier for multi-agent subagent contracts.
 
-## Shape
+## Module Layout
 
-```text
-caller code --> Trysac.SubagentContracts (lib/trysac/subagent_contracts.ex)
-                    |
-                    +-- Trysac.SubagentContracts.* (lib/trysac/subagent_contracts/)
-                          +-- modules of pure functions; no processes, no I/O, no global state
-                          +-- @moduledoc false / @doc false helpers (private, optional)
-```
-
-- **Public API**: every module of `lib/` with a `@moduledoc` and its public functions and macros.
-  Modules marked `@moduledoc false` and functions marked `@doc false` are private and may change
-  without a major version.
-- **Errors**: invalid input raises an exception of the library (such as `BlankInputError`,
-  defined with `defexception`) documented in the function's `@doc`, or the function returns
-  `{:ok, value} | {:error, reason}` when failure is an expected outcome. The library never prints,
-  halts the VM, starts processes or changes application environment.
-- **Side effects**: none. If a feature needs I/O, accept data or a small behaviour instead of
-  opening files, and record the choice in an ADR.
-
-## Quality contract
-
-`scripts/check.exs` is the single definition of the gates; `fabrica.json` tells the factory and CI
-how to run it. See [TESTING.md](TESTING.md).
-
-## Decisions
-
-Architecture decisions are recorded in [decisions/](decisions/) as numbered ADRs.
+- `Trysac.SubagentContracts` (`lib/trysac/subagent_contracts.ex`): Public library entrypoint exposing `parse_contract/2`, `validate_contract/1`, `validate_contracts/1`, `check_output/3`, `render_prompt/2`, `format_findings/2`, and `run/1`.
+- `Trysac.SubagentContracts.ContractError`: Single typed exception (`defexception [:code, :message]`) with snippet truncation (`<= 200` characters).
+- `Trysac.SubagentContracts.YamlParser`: Bounded YAML contract parser (64 KiB max size, 16 max nesting depth) that records 1-based source line numbers for every field path.
+- `Trysac.SubagentContracts.JsonParser`: Bounded JSON parser (via Erlang `:json.decode/1` with 64 KiB and 16-depth guards) and canonical encoder with lexicographically sorted object keys.
+- `Trysac.SubagentContracts.Validator`: Implements static contract rules `SK026-R01` through `SK026-R06` and embedded `SK026-R07` checks.
+- `Trysac.SubagentContracts.SchemaValidator`: Evaluates subagent outputs against the contract's `output.schema` JSON Schema subset (`SK026-R07`).
+- `Trysac.SubagentContracts.Renderer`: Renders deterministic delegation prompts in Markdown or JSON.
+- `Trysac.SubagentContracts.Formatter`: Formats sorted `%Finding{}` lists as Markdown or JSON.
+- `Trysac.SubagentContracts.CLI`: Parses CLI arguments (`validate`, `render`, `check-output`, `--format json|md`) and maps outcomes to exit codes `0`, `1`, and `2`.

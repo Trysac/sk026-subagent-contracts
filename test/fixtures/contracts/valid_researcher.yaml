@@ -1,0 +1,26 @@
+name: doc-researcher
+purpose: Gather API signatures and constraints across repository modules
+when_to_delegate: When answering architecture questions that span more than 5 modules
+inputs:
+  query: string
+output:
+  format: json
+  schema:
+    type: object
+    required:
+      - modules
+      - summary
+    properties:
+      modules:
+        type: array
+      summary:
+        type: string
+acceptance_criteria:
+  - Lists every inspected module path
+  - Summarizes public function signatures accurately
+budget:
+  max_tokens: 6000
+  max_steps: 8
+tools:
+  - read_file
+  - list_files

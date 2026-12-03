@@ -9,4 +9,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Added `Trysac.SubagentContracts` CLI and library implementing subagent contract validation rules `SK026-R01` through `SK026-R07`, delegation prompt rendering, output JSON schema checking, Lite skill scripts, and Pro reference pack.
 - Initial project structure from the factory utility template.
