@@ -1,0 +1,1 @@
+{"lang": "elixir", "package": "trysac_subagent_contracts", "commands": {"install": [["mix", "deps.get", "--check-locked"]], "check": [["elixir", "scripts/check.exs"]]}}
