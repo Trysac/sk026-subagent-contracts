@@ -51,11 +51,12 @@ defmodule Trysac.SubagentContracts.ContractPropertiesTest do
   property "JsonParser.encode/1 is deterministic regardless of map insertion order" do
     check all(
             pairs <-
-              StreamData.list_of(
+              StreamData.uniq_list_of(
                 StreamData.tuple({
                   StreamData.string(:alphanumeric, min_length: 1, max_length: 10),
                   StreamData.integer()
                 }),
+                uniq_fun: fn {k, _} -> k end,
                 max_length: 10
               )
           ) do
