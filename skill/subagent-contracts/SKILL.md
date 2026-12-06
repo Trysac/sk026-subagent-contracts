@@ -1,6 +1,8 @@
 ---
 name: subagent-contracts
 description: "Define and validate subagent contracts: inputs, outputs, when to delegate, acceptance criteria and context budget. Use when designing delegation, writing subagent definitions or reviewing multi-agent workflows."
+metadata:
+  version: "1.0.0"
 ---
 
 # Subagent Contracts (Lite)
@@ -13,6 +15,14 @@ Design verifiable contracts before delegating work to subagents so every delegat
 - Writing or reviewing a YAML subagent contract definition.
 - Specifying the exact JSON output schema and acceptance criteria a subagent must satisfy.
 - Auditing existing multi-agent workflows for missing budgets, wildcard tools, or overlapping subagents.
+
+## When NOT to use
+
+- A single agent with no delegation: there is no contract to write; tighten its instructions with agents-md-by-stack or agent-docs-compressor.
+- Evaluating how a delegated run actually went: use agent-trajectory-evals on the exported transcript.
+- Designing the tool surface a subagent calls: use mcp-tool-design.
+- Isolation and permissions of a subagent that runs unattended: use agent-sandbox-policy.
+- Running or orchestrating the agents: the validator checks contract files; it does not launch or route subagents.
 
 ## Agent Workflow
 
